@@ -1,0 +1,23 @@
+{
+    "_comment": "ZeRO Stage 1: 只分片优化器状态（momentum + variance）",
+    "_comment2": "每个 rank 仍持有完整的模型参数和梯度",
+    "_comment3": "显存节省主要来自 AdamW 的两个状态变量被分片",
+    "zero_force_ds_cpu_optimizer": false,
+    "train_batch_size": "auto",
+    "train_micro_batch_size_per_gpu": "auto",
+    "gradient_accumulation_steps": "auto",
+
+    "zero_optimization": {
+        "stage": 1,
+        "reduce_bucket_size": 5e7,
+        "allgather_bucket_size": 5e7
+    },
+
+    "bf16": {
+        "enabled": true
+    },
+
+    "gradient_clipping": 1.0,
+
+    "wall_clock_breakdown": true
+}

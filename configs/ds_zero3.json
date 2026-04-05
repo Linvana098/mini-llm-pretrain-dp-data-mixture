@@ -1,0 +1,31 @@
+{
+    "_comment": "ZeRO Stage 3: 分片优化器状态 + 梯度 + 模型参数",
+    "_comment2": "等价于 PyTorch FSDP 的 FULL_SHARD 模式",
+    "_comment3": "每个 rank 只持有 1/N 的参数，是显存节省最大的方案",
+    "zero_force_ds_cpu_optimizer": false,
+    "train_batch_size": "auto",
+    "train_micro_batch_size_per_gpu": "auto",
+    "gradient_accumulation_steps": "auto",
+
+    "zero_optimization": {
+        "stage": 3,
+        "stage3_prefetch_bucket_size": 5e6,
+        "stage3_param_persistence_threshold": 1e5,
+        "stage3_max_live_parameters": 1e8,
+        "stage3_max_reuse_distance": 1e8,
+        "stage3_gather_16bit_weights_on_model_save": true,
+
+        "contiguous_gradients": true,
+        "overlap_comm": true,
+        "reduce_bucket_size": 5e7,
+        "allgather_bucket_size": 5e7
+    },
+
+    "bf16": {
+        "enabled": true
+    },
+
+    "gradient_clipping": 1.0,
+
+    "wall_clock_breakdown": true
+}

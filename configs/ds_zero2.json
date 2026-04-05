@@ -1,0 +1,25 @@
+{
+    "_comment": "ZeRO Stage 2: 分片优化器状态 + 梯度",
+    "_comment2": "每个 rank 仍持有完整的模型参数",
+    "_comment3": "比 Stage 1 额外节省了梯度的显存",
+    "zero_force_ds_cpu_optimizer": false,
+    "train_batch_size": "auto",
+    "train_micro_batch_size_per_gpu": "auto",
+    "gradient_accumulation_steps": "auto",
+
+    "zero_optimization": {
+        "stage": 2,
+        "contiguous_gradients": true,
+        "overlap_comm": true,
+        "reduce_bucket_size": 5e7,
+        "allgather_bucket_size": 5e7
+    },
+
+    "bf16": {
+        "enabled": true
+    },
+
+    "gradient_clipping": 1.0,
+
+    "wall_clock_breakdown": true
+}

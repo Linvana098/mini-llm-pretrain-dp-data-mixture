@@ -1,0 +1,114 @@
+# ==========================================
+# Mini 基座模型预训练 - 全局配置
+# ==========================================
+
+# ===== 项目1 数据路径=====
+
+data:
+  tokenizer_path: "tokenizer/tokenizer.model"
+  mixtures:
+    mix_a:
+      train_bin: "data/mixtures/mix_a/train.bin"
+      train_idx: "data/mixtures/mix_a/train.idx"
+      valid_bin: "data/mixtures/mix_a/valid.bin"
+      valid_idx: "data/mixtures/mix_a/valid.idx"
+    mix_b:
+      train_bin: "data/mixtures/mix_b/train.bin"
+      train_idx: "data/mixtures/mix_b/train.idx"
+      valid_bin: "data/mixtures/mix_b/valid.bin"
+      valid_idx: "data/mixtures/mix_b/valid.idx"
+    mix_c:
+      train_bin: "data/mixtures/mix_c/train.bin"
+      train_idx: "data/mixtures/mix_c/train.idx"
+      valid_bin: "data/mixtures/mix_c/valid.bin"
+      valid_idx: "data/mixtures/mix_c/valid.idx"
+
+# ===== Baseline 模型配置（~42M 参数）=====
+baseline_model:
+  n_layers: 8            # Transformer 块数量
+  hidden_size: 512       # 隐藏层维度 d_model
+  n_heads: 8             # 注意力头数
+  head_dim: 64           # 每个头的维度 = hidden_size / n_heads
+  intermediate_size: 1408  # SwiGLU FFN 中间维度 ≈ 8/3 × hidden_size
+  vocab_size: 50000      # 词表大小（与项目1 Tokenizer 一致）
+  max_seq_len: 2048      # 最大序列长度
+  dropout: 0.0           # 预训练通常不用 dropout
+  weight_tying: false     # 输入 Embedding 与输出 Head 共享权重
+  rope_theta: 10000.0    # RoPE 基础频率
+
+# ===== 主模型配置（~110M 参数）=====
+main_model:
+  n_layers: 12
+  hidden_size: 768
+  n_heads: 12
+  head_dim: 64
+  intermediate_size: 2048
+  vocab_size: 50000
+  max_seq_len: 2048
+  dropout: 0.0
+  weight_tying: true
+  rope_theta: 10000.0
+
+# ===== Baseline 训练超参 =====
+baseline_training:
+  micro_batch_size: 4       # 每步每卡的样本数
+  gradient_accumulation: 8  # 梯度累积步数
+  # effective_batch = 8 × 4 = 32 序列 = 32 × 2048 = 65,536 tokens/step
+  # total_steps = 200M / 65,536 ≈ 3,051
+  max_steps: 3000           # 训练总步数
+  eval_interval: 300        # 每 N 步评估一次
+  save_interval: 1000       # 每 N 步保存 checkpoint
+  log_interval: 10          # 每 N 步记录日志
+
+  # 优化器
+  learning_rate: 6.0e-4     # 峰值学习率
+  min_lr: 6.0e-5            # 最低学习率（cosine decay 终点）
+  warmup_steps: 300         # warmup 步数
+  weight_decay: 0.1         # 权重衰减
+  beta1: 0.9
+  beta2: 0.95
+  grad_clip: 1.0            # 梯度裁剪阈值
+  eps: 1.0e-8
+
+  # 精度
+  use_bf16: true             # 使用 bf16 混合精度
+  use_activation_checkpoint: false  # Baseline 小模型不需要
+
+  # 种子
+  seed: 42
+
+# ===== 主模型训练超参 =====
+main_training:
+  micro_batch_size: 4
+  gradient_accumulation: 8
+  # effective_batch = 4 × 8 = 32 序列 = 65,536 tokens/step
+  max_steps: 3000
+  eval_interval: 300
+  save_interval: 500
+  log_interval: 10
+
+  learning_rate: 3.0e-4
+  min_lr: 3.0e-5
+  warmup_steps: 300
+  weight_decay: 0.1
+  beta1: 0.9
+  beta2: 0.95
+  grad_clip: 1.0
+  eps: 1.0e-8
+
+  use_bf16: true
+  use_activation_checkpoint: false
+
+  seed: 42
+
+# ===== W&B 日志配置 =====
+wandb:
+  enabled: true
+  project: "mini-pretrain"
+  entity: linvana098-none
+
+# ===== 输出路径 =====
+output:
+  checkpoint_dir: "checkpoints"
+  log_dir: "logs"
+  report_dir: "reports"
